@@ -42,9 +42,9 @@ const BUSINESS_TYPE_OPTIONS = [
 ];
 
 const DEFAULT_BUSINESS: BusinessData = {
-  kind_of_business: 'tea_stall',
-  food_categories: ['Tea & Hot Beverages', 'Fried Snacks / Samosa'],
-  business_description: 'Small roadside setup serving hot tea, samosas, and snacks',
+  kind_of_business: 'street_food_vendor',
+  food_categories: ['Prepared Street Food'],
+  business_description: '',
   language: 'Hindi / Hinglish',
   missing_information: [
     'Designated municipal vending zone / street address',
@@ -75,37 +75,46 @@ export default function BusinessReviewPage() {
         const appIdParam = params.get('applicationId') || localStorage.getItem('activeApplicationId');
         if (appIdParam) {
           setApplicationId(appIdParam);
-
-          // Attempt loading confirmed/extracted application from backend
-          const res = await apiFetch(`/applications/${appIdParam}`);
-          if (res.success && res.data) {
-            const app = res.data;
-            if (app.businessDetails) {
-              const loaded = {
-                kind_of_business: app.businessDetails.stallType || 'tea_stall',
-                food_categories: app.businessDetails.foodCategory || ['Tea', 'Samosa'],
-                business_description: app.businessDetails.description || '',
-              };
-              setBusiness(loaded);
-              setEditBusinessType(loaded.kind_of_business);
-              setEditCategories(loaded.food_categories.join(', '));
-              setEditDescription(loaded.business_description);
-              return;
-            }
-          }
         }
 
+        // PRIORITY 1: Always load from localStorage first (works even when DB is offline)
+        // This is set by the intake page immediately after AI extraction
         const cachedBusiness =
           localStorage.getItem('extractedBusinessData') || localStorage.getItem('extractedBusiness');
         if (cachedBusiness) {
           try {
             const parsed = JSON.parse(cachedBusiness);
-            setBusiness(parsed);
-            setEditBusinessType(parsed.kind_of_business || 'tea_stall');
-            setEditCategories(parsed.food_categories?.join(', ') || '');
-            setEditDescription(parsed.business_description || '');
+            if (parsed.kind_of_business || parsed.food_categories) {
+              setBusiness(parsed);
+              setEditBusinessType(parsed.kind_of_business || 'street_food_vendor');
+              setEditCategories(parsed.food_categories?.join(', ') || '');
+              setEditDescription(parsed.business_description || '');
+            }
           } catch (e) {
-            // fallback to default
+            // ignore parse errors, keep default
+          }
+        }
+
+        // PRIORITY 2: Try to load fresher data from backend (only overrides if successful)
+        if (appIdParam && !appIdParam.startsWith('app-demo-')) {
+          try {
+            const res = await apiFetch(`/applications/${appIdParam}`);
+            if (res.success && res.data?.businessDetails) {
+              const app = res.data;
+              const loaded: BusinessData = {
+                kind_of_business: app.businessDetails.stallType || 'street_food_vendor',
+                food_categories: app.businessDetails.foodCategory || ['Prepared Street Food'],
+                business_description: app.businessDetails.description || '',
+                language: app.voiceIntake?.detectedLanguage || 'Hindi / Hinglish',
+                missing_information: DEFAULT_BUSINESS.missing_information,
+              };
+              setBusiness(loaded);
+              setEditBusinessType(loaded.kind_of_business);
+              setEditCategories(loaded.food_categories.join(', '));
+              setEditDescription(loaded.business_description);
+            }
+          } catch (e) {
+            // backend offline — localStorage data is already loaded above, continue
           }
         }
       }
@@ -117,7 +126,7 @@ export default function BusinessReviewPage() {
   const getBusinessMeta = (type: string) => {
     return BUSINESS_TYPE_OPTIONS.find((b) => b.value === type) || {
       value: type,
-      label: type.replace('_', ' ').toUpperCase(),
+      label: type.replace(/_/g, ' ').toUpperCase(),
       icon: '🍲',
     };
   };
@@ -422,7 +431,7 @@ export default function BusinessReviewPage() {
               <div className="flex justify-between py-1 border-b border-slate-50">
                 <span className="text-slate-500">Business Classification:</span>
                 <span className="font-semibold text-slate-800 capitalize">
-                  {business.kind_of_business.replace('_', ' ')}
+                  {business.kind_of_business.replace(/_/g, ' ')}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-slate-50">

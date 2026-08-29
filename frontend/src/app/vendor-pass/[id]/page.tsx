@@ -152,7 +152,7 @@ export default function VendorPassDetailPage() {
           <div className="flex justify-between items-center pb-2 border-b border-slate-100">
             <span className="text-slate-500 font-medium">Business</span>
             <span className="font-bold text-slate-800 capitalize">
-              {passData.businessType.replace('_', ' ')}
+              {passData.businessType.replace(/_/g, ' ')}
             </span>
           </div>
 
