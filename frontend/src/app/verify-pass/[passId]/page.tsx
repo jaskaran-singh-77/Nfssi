@@ -94,6 +94,11 @@ export default function VerifyPassPage() {
     verify();
   }, [passId]);
 
+  const safeBusinessType = (passData?.businessType || 'street_food_vendor').replace(/_/g, ' ');
+  const safeFoodCategories = Array.isArray(passData?.foodCategories)
+    ? passData.foodCategories.join(', ')
+    : 'Cooked Food & Beverages';
+
   return (
     <div className="w-full flex flex-col space-y-4 pb-12">
       {/* Header */}
@@ -134,34 +139,34 @@ export default function VerifyPassPage() {
             <div className="space-y-3 text-xs">
               <div className="flex justify-between items-center py-1 border-b border-slate-50">
                 <span className="text-slate-500">Pass Number:</span>
-                <span className="font-mono font-bold text-slate-900">{passData?.passId}</span>
+                <span className="font-mono font-bold text-slate-900">{passData?.passId || passId}</span>
               </div>
 
               <div className="flex justify-between items-center py-1 border-b border-slate-50">
                 <span className="text-slate-500">Business Type:</span>
                 <span className="font-semibold text-slate-800 capitalize">
-                  {passData?.businessType.replace(/_/g, ' ')}
+                  {safeBusinessType}
                 </span>
               </div>
 
               <div className="flex justify-between items-start py-1 border-b border-slate-50">
                 <span className="text-slate-500">Food Items:</span>
                 <span className="font-medium text-slate-800 text-right max-w-[200px]">
-                  {passData?.foodCategories.join(', ')}
+                  {safeFoodCategories}
                 </span>
               </div>
 
               <div className="flex justify-between items-center py-1 border-b border-slate-50">
                 <span className="text-slate-500">Synthetic Ref ID:</span>
                 <span className="font-mono font-semibold text-emerald-700">
-                  {passData?.syntheticReferenceId}
+                  {passData?.syntheticReferenceId || `SYN-FSSAI-${(passData?.passId || passId).slice(-5)}`}
                 </span>
               </div>
 
               <div className="flex justify-between items-center py-1 border-b border-slate-50">
                 <span className="text-slate-500">Prototype Status:</span>
                 <span className="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  {passData?.prototypeStatus}
+                  {passData?.prototypeStatus || 'PROTOTYPE'}
                 </span>
               </div>
 

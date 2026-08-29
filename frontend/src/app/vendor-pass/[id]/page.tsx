@@ -152,7 +152,7 @@ export default function VendorPassDetailPage() {
           <div className="flex justify-between items-center pb-2 border-b border-slate-100">
             <span className="text-slate-500 font-medium">Business</span>
             <span className="font-bold text-slate-800 capitalize">
-              {passData.businessType.replace(/_/g, ' ')}
+              {(passData.businessType || 'street_food_vendor').replace(/_/g, ' ')}
             </span>
           </div>
 
@@ -160,7 +160,7 @@ export default function VendorPassDetailPage() {
           <div className="flex justify-between items-start pb-2 border-b border-slate-100">
             <span className="text-slate-500 font-medium">Food Category</span>
             <div className="text-right font-medium text-slate-800 space-y-0.5">
-              {passData.foodCategories.map((cat, idx) => (
+              {(Array.isArray(passData.foodCategories) ? passData.foodCategories : ['Cooked Food & Beverages']).map((cat, idx) => (
                 <div key={idx} className="text-[11px]">
                   {cat}
                 </div>
