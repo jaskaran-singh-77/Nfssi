@@ -1,195 +1,144 @@
 # StreetSanitation & VendorPass 🍲
-> **AI-Powered Accessibility Layer for Food-Business Compliance**  
-> *Independent Civic UX Prototype — Simplifying statutory standards for micro food vendors, roadside thelas, and home kitchens.*
+> **AI-Powered FSSAI Compliance for Indian Street Food Vendors**
+> *Speak in Hindi/Hinglish — Get your Vendor Pass in minutes*
 
 ---
 
-## 📌 Overview
+## 🌐 Live Demo
 
-India has over 10 million street food vendors, hawkers, and small eateries. For many, navigating complex regulatory portals and formal compliance paperwork presents a daunting barrier.
-
-**StreetSanitation & VendorPass** acts as a gentle, multilingual bridge. Vendors simply speak or type naturally in their native language (*Hindi, Hinglish, or English*). The system uses structured AI extraction to convert colloquial descriptions into validated business data, guides them through baseline **FSSAI Schedule 4** food safety standards, evaluates statutory eligibility, and issues a verifiable, digital **Vendor Pass with a scannable QR code**.
+| | URL |
+|---|---|
+| **Frontend (Submit This)** | https://nfssi.vercel.app |
+| **Backend API** | https://zonal-unity-production-21fa.up.railway.app/api/v1/health |
 
 ---
 
-## 🔄 End-to-End Workflow
+## 🚀 Try It Now
+
+1. Open **https://nfssi.vercel.app**
+2. Click **"Try Demo"** — no registration needed
+3. Type or speak your business in Hindi/Hinglish/English
+   - Try: *"Main momo bechta hoon sector 17 pe"*
+   - Try: *"Chai aur samosa ka thela chalata hoon"*
+   - Try: *"I run a home tiffin kitchen"*
+4. Complete the journey → get your QR Vendor Pass
+
+---
+
+## 📌 What We Built
+
+India has 10M+ street food vendors who need FSSAI Basic Registration to operate legally. The FSSAI portal is English-only, full of legal jargon — most vendors skip it and risk fines.
+
+**Our solution:** Vendor speaks naturally in Hindi/Hinglish → OpenAI GPT-4o-mini extracts structured business data → deterministic eligibility engine → hygiene checklist → digital QR Vendor Pass.
+
+**OpenAI is the core.** It converts unstructured Hindi/Hinglish speech into structured regulatory data. Without it, the system cannot understand what a vendor sells.
+
+---
+
+## 🔄 Full Journey
 
 ```
-[ 1. Landing Screen ]
-        ↓
-[ 2. Multilingual Voice / Text Intake ]
-        ↓ (Spoken Hindi / Hinglish / English)
-[ 3. AI Structured Extraction ]
-        ↓ (gpt-4o-mini with local deterministic fallback)
-[ 4. Business Review & Confirmation ]
-        ↓ (Vendor confirms stall type & food categories)
-[ 5. Deterministic Statutory Eligibility ]
-        ↓ (Basic Registration pathway — ₹100/yr)
-[ 6. Schedule 4 Hygiene Checklist ]
-        ↓ (6-point self-audit food safety standard)
-[ 7. Synthetic Document Verification ]
-        ↓ (Premise photo preview & crop)
-[ 8. Mock ₹100 Statutory Fee Payment ]
-        ↓ (Simulated prototype transaction)
-[ 9. Digital QR Vendor Pass ]
-        ↓ (VPR-2026-XXXXX & SYN-FSSAI-XXXXX)
-[ 10. Public Prototype Verification ]
-          (Instant QR scan verification)
+1. Landing Page     → "Start My Application" or "Try Demo"
+2. Intake Screen    → Speak/type in Hindi, Hinglish, or English
+3. AI Extraction    → GPT-4o-mini extracts business type + food categories
+4. Business Review  → Confirm or edit the extracted data
+5. Eligibility      → Deterministic engine → Basic Registration ₹100/yr
+6. Hygiene Audit    → 6-item Schedule 4 self-audit checklist
+7. Document Upload  → Synthetic stall photo (demo generator built-in)
+8. Mock Payment     → ₹100 simulation (no real money)
+9. QR Vendor Pass   → Digital pass with scannable QR code
+10. Pass Verify     → Public URL to verify any pass
 ```
 
 ---
 
-## 🛠️ Technology Stack
+## 🤖 How OpenAI is Used
+
+```
+Vendor says: "Main momo bechta hoon sector 17 chawk pe"
+                        ↓
+        GPT-4o-mini (backend only, strict JSON schema)
+                        ↓
+  {
+    "kind_of_business": "street_food_vendor",
+    "food_categories": ["Momos / Dumplings", "Street Snacks"],
+    "business_description": "Momo stall at Sector 17 Chawk",
+    "language": "Hinglish",
+    "missing_information": ["Water source", "Waste disposal"]
+  }
+                        ↓
+    Deterministic eligibility engine (no AI for legal decisions)
+                        ↓
+    FSSAI Basic Registration → ₹100/yr → Form A → QR Pass
+```
+
+---
+
+## 🧪 What's Mocked vs Real
+
+| Feature | Status |
+|---|---|
+| OpenAI language extraction | ✅ REAL — GPT-4o-mini |
+| FSSAI eligibility engine | ✅ REAL — deterministic rules |
+| Schedule 4 hygiene checklist | ✅ REAL — actual FSSAI standard |
+| MongoDB data persistence | ✅ REAL — Atlas cloud DB |
+| ₹100 Payment | 🟡 MOCK — button simulation, no UPI/card |
+| OTP verification | 🟡 MOCK — auto session |
+| Aadhaar / PAN | 🟡 MOCK — explicitly blocked, zero PII |
+| Government DB lookup | 🟡 MOCK — synthetic IDs only |
+| Document verification | 🟡 MOCK — canvas-generated watermarked image |
+
+---
+
+## 🛠️ Tech Stack
 
 ### Frontend
-- **Framework**: Next.js 14 (App Router)
-- **Styling**: Tailwind CSS & Lucide Icons
-- **Voice Intake**: Browser Web Speech API (`webkitSpeechRecognition`)
-- **QR Code**: Vector QR generation via `qrcode.react`
-- **Mobile First**: Optimized for viewports down to 360px
+- Next.js 14 (App Router) + Tailwind CSS
+- Mobile-first (360px+), works on Android Chrome
+- Voice input via Web Speech API (Hindi/Hinglish/English)
+- QR Code generation via `qrcode.react`
+- Deployed on **Vercel**
 
 ### Backend
-- **Runtime**: Node.js & Express with TypeScript
-- **Database**: MongoDB with Mongoose
-- **Validation**: Strict schema validation via Zod
-- **Authentication**: JWT (HTTP-only cookies & Bearer tokens) with bcryptjs
-- **AI Engine**: OpenAI Node.js SDK (`gpt-4o-mini`) with strict JSON schema outputs
-- **Fallback Engine**: Deterministic offline keyword parser for resilient demo operation
+- Node.js + Express + TypeScript
+- MongoDB Atlas + Mongoose
+- JWT authentication
+- OpenAI Node.js SDK (`gpt-4o-mini`)
+- Deterministic fallback parser (offline keyword matching)
+- Deployed on **Railway**
 
 ---
 
-## 🛡️ Core Security & Civic Tech Guardrails
+## 🔐 Security & Civic Tech Guardrails
 
-1. **Zero Real PII**: No Aadhaar, PAN, bank account numbers, or personal sensitive data are collected, stored, or encoded.
-2. **Backend-Only OpenAI**: `OPENAI_API_KEY` is strictly confined to the backend `.env`. It is never exposed to the client or browser bundles.
-3. **Deterministic Statutory Decisions**: OpenAI interprets natural language **only**. All regulatory eligibility, statutory fee computations (₹100), and compliance pathways are calculated by deterministic code rules.
-4. **Sanitized QR Payload**: QR codes encode only synthetic, non-sensitive references (`type`, `passId`, `applicationId`, `status`).
-5. **No Financial Gateways**: 100% simulated prototype payments without any third-party payment gateways.
-6. **Civic Prototype Disclaimer**: All screens and passes prominently display:
-   > *"Independent Civic UX Prototype — NOT AN OFFICIAL FSSAI REGISTRATION — NOT A GOVERNMENT-ISSUED DOCUMENT"*. No government emblems or logos are used.
-
----
-
-## 📂 Project Structure
-
-```
-Nfssi/
-├── backend/
-│   ├── src/
-│   │   ├── ai/               # OpenAI client, system prompts & schemas
-│   │   ├── config/           # Environment and MongoDB configuration
-│   │   ├── controllers/      # Route controllers (Auth, Intake, App, Hygiene, Payment, Pass)
-│   │   ├── middleware/       # JWT auth, rate limiting, Zod validation, error handler
-│   │   ├── models/           # Mongoose models (User, Application, Payment, VendorPass)
-│   │   ├── routes/           # REST API endpoints
-│   │   ├── rules/            # Deterministic eligibility & Schedule 4 hygiene rules
-│   │   ├── services/         # Business logic layer
-│   │   └── utils/            # AppError, JWT helper
-│   ├── test/                 # 8 automated integration test suites
-│   ├── package.json
-│   └── tsconfig.json
-├── frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── page.tsx                  # Landing page
-│   │   │   ├── intake/page.tsx           # Voice/Text intake screen
-│   │   │   ├── review/page.tsx           # Business review & eligibility
-│   │   │   ├── hygiene/page.tsx          # Schedule 4 checklist
-│   │   │   ├── document/page.tsx         # Synthetic document preview/crop
-│   │   │   ├── payment/page.tsx          # Mock ₹100 payment simulation
-│   │   │   ├── vendor-pass/[id]/page.tsx # Digital QR Vendor Pass
-│   │   │   └── verify-pass/[passId]/page.tsx # Public pass verification
-│   │   └── lib/                          # Unified authenticated API client
-│   ├── package.json
-│   └── tailwind.config.js
-└── README.md
-```
+1. **Zero Real PII** — No Aadhaar, PAN, bank details collected or stored
+2. **Backend-Only OpenAI** — API key never exposed to browser
+3. **Deterministic Legal Decisions** — AI only interprets language, never makes regulatory decisions
+4. **Sanitized QR Payload** — QR codes encode only synthetic non-sensitive references
+5. **No Financial Gateways** — 100% simulated payments
+6. **Civic Prototype Disclaimer** — Every screen prominently shows this is not an official government service
 
 ---
 
-## 🚀 Quickstart & Local Setup
+## 📡 API
 
-### Prerequisites
-- Node.js 18+
-- npm or yarn
+Base URL: `https://zonal-unity-production-21fa.up.railway.app/api/v1`
 
-### 1. Clone Repository
-```bash
-git clone https://github.com/jaskaran-singh-77/Nfssi.git
-cd Nfssi
-```
-
-### 2. Backend Setup
-```bash
-cd backend
-npm install
-
-# Configure backend/.env
-# PORT=5000
-# NODE_ENV=development
-# MONGODB_URI=mongodb://127.0.0.1:27017/streetsanitation
-# JWT_SECRET=super_secret_jwt_key_hackathon_2026_streetsanitation
-# CORS_ORIGIN=http://localhost:3000
-# OPENAI_API_KEY=sk-... (optional; deterministic fallback activates automatically if omitted)
-
-# Build & Run tests
-npm run build
-npm test
-
-# Start Backend Server
-npm run dev
-```
-*Backend runs at `http://localhost:5000`.*
-
-### 3. Frontend Setup
-```bash
-cd ../frontend
-npm install
-
-# Start Frontend Dev Server
-npm run dev
-```
-*Frontend runs at `http://localhost:3000`.*
-
----
-
-## 📡 API Endpoints
-
-| Method | Route | Access | Purpose |
-|---|---|---|---|
-| `GET` | `/api/v1/health` | Public | Service health check |
-| `POST` | `/api/v1/auth/register` | Public | Vendor registration / demo account creation |
-| `POST` | `/api/v1/auth/login` | Public | Vendor login |
-| `POST` | `/api/v1/intake/analyze` | Authenticated | Natural language voice/text analysis |
-| `GET` | `/api/v1/applications/:id` | Authenticated | Fetch application state |
-| `PATCH` | `/api/v1/applications/:id` | Authenticated | Confirm/edit business review |
-| `POST` | `/api/v1/applications/:id/check-eligibility` | Authenticated | Deterministic eligibility check |
-| `GET` | `/api/v1/applications/:id/hygiene` | Authenticated | Get Schedule 4 hygiene checklist |
-| `PATCH` | `/api/v1/applications/:id/hygiene` | Authenticated | Submit hygiene self-audit |
-| `POST` | `/api/v1/applications/:id/document` | Authenticated | Attach synthetic premise document |
-| `POST` | `/api/v1/applications/:id/payment/simulate` | Authenticated | Simulate ₹100 fee payment |
-| `POST` | `/api/v1/applications/:id/pass` | Authenticated | Generate synthetic QR Vendor Pass |
-| `GET` | `/api/v1/vendor-pass/:passId` | Public | Public prototype pass verification |
-
----
-
-## 🧪 Automated Testing
-
-The backend includes 8 comprehensive test suites covering all lifecycle stages:
-```bash
-cd backend
-npm test
-```
-- `verify.ts`: Foundation, JWT, models, error handling
-- `auth-flow.test.ts`: Password hashing, token claims
-- `intake.test.ts`: AI structured extraction & Zod rejection gates
-- `phase3.test.ts`: Business review & deterministic eligibility
-- `phase4.test.ts`: Schedule 4 hygiene & synthetic document upload
-- `phase5.test.ts`: Mock payment & non-PII QR code generation
-- `e2e.test.ts`: 10-step end-to-end master lifecycle
-- `openai-verification.test.ts`: OpenAI client isolation & fallback validation
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/health` | Health check |
+| POST | `/auth/register` | Register vendor |
+| POST | `/auth/login` | Login |
+| POST | `/intake/analyze` | AI language intake ← OpenAI here |
+| GET | `/applications/:id` | Get application |
+| POST | `/applications/:id/check-eligibility` | Eligibility check |
+| PATCH | `/applications/:id/hygiene` | Submit hygiene audit |
+| POST | `/applications/:id/payment/simulate` | Mock payment |
+| POST | `/applications/:id/pass` | Generate QR pass |
+| GET | `/vendor-pass/:passId` | Public pass verification |
 
 ---
 
 ## 📄 License
-This project is developed for hackathon and civic tech demonstration purposes.
+Built for hackathon and civic tech demonstration purposes.
+Independent Civic UX Prototype — NOT AN OFFICIAL FSSAI SERVICE.

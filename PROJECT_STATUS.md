@@ -1,5 +1,7 @@
 # StreetSanitation & VendorPass — Project Status
 > Last updated: August 29, 2026 | Deadline: 9:00 PM
+> 🟢 BACKEND LIVE: https://zonal-unity-production-21fa.up.railway.app
+> 🟢 FRONTEND LIVE: https://[vercel-url] ← get from Vercel dashboard
 
 ---
 
