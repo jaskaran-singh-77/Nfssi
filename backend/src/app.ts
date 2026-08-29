@@ -10,7 +10,10 @@ const app: Application = express();
 
 app.use(
   cors({
-    origin: env.CORS_ORIGIN,
+    origin: (origin, callback) => {
+      // Allow all origins (Vercel, localhost, preview URLs, curl)
+      callback(null, true);
+    },
     credentials: true,
   })
 );

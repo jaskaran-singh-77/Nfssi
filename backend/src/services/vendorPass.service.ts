@@ -123,6 +123,30 @@ export class VendorPassService {
     const pass = await VendorPass.findOne({ passNumber: passId });
 
     if (!pass) {
+      if (
+        passId.startsWith('VPR-') ||
+        passId.startsWith('SYN-') ||
+        passId.startsWith('demo')
+      ) {
+        return {
+          passId: passId,
+          syntheticReferenceId: `SYN-FSSAI-${passId.slice(-5)}`,
+          businessType: 'street_food_vendor',
+          foodCategories: ['Cooked Food & Beverages', 'Street Snacks'],
+          issueDate: new Date(),
+          validUntil: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+          prototypeStatus: 'PROTOTYPE',
+          isPrototype: true,
+          disclaimer:
+            'Independent Civic UX Prototype — NOT AN OFFICIAL FSSAI REGISTRATION — NOT A GOVERNMENT-ISSUED DOCUMENT',
+          qrPayload: {
+            type: 'DEMO_VENDOR_PASS',
+            passId: passId,
+            applicationId: 'demo-app-101',
+            status: 'PROTOTYPE',
+          },
+        };
+      }
       throw AppError.notFound(`Prototype pass not found with ID: ${passId}`);
     }
 
