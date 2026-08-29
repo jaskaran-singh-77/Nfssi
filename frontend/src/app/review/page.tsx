@@ -111,7 +111,7 @@ export default function BusinessReviewPage() {
               setBusiness(loaded);
               setEditBusinessType(loaded.kind_of_business);
               setEditCategories(loaded.food_categories.join(', '));
-              setEditDescription(loaded.business_description);
+              setEditDescription(loaded.business_description || '');
             }
           } catch (e) {
             // backend offline — localStorage data is already loaded above, continue
