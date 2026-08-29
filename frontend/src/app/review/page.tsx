@@ -13,7 +13,10 @@ import {
   FileText,
   BadgeIndianRupee,
   RefreshCw,
-  Info
+  Info,
+  ChevronLeft,
+  Store,
+  Receipt
 } from 'lucide-react';
 
 interface BusinessData {
@@ -36,7 +39,7 @@ const BUSINESS_TYPE_OPTIONS = [
   { value: 'tea_stall', label: 'Tea Stall / Chai Point', icon: '☕' },
   { value: 'street_food_vendor', label: 'Street Food Vendor (Thela/Cart)', icon: '🍲' },
   { value: 'hawker', label: 'Mobile Hawker / Peddler', icon: '🛒' },
-  { value: 'home_kitchen', label: 'Home Kitchen / Tiffin', icon: '🍳' },
+  { value: 'home_kitchen', label: 'Home Kitchen / Tiffin', icon: '🍱' },
   { value: 'petty_food_retailer', label: 'Petty Food Retailer', icon: '🏪' },
   { value: 'unknown', label: 'Other Food Vendor', icon: '🍽️' },
 ];
@@ -62,12 +65,10 @@ export default function BusinessReviewPage() {
   const [editCategories, setEditCategories] = useState<string>(DEFAULT_BUSINESS.food_categories.join(', '));
   const [editDescription, setEditDescription] = useState<string>(DEFAULT_BUSINESS.business_description || '');
 
-  // Step state: 'review' | 'submitting' | 'eligibility'
   const [step, setStep] = useState<'review' | 'submitting' | 'eligibility'>('review');
   const [eligibility, setEligibility] = useState<EligibilityData | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Read URL params or localStorage for existing application ID and load data
   useEffect(() => {
     const initReview = async () => {
       if (typeof window !== 'undefined') {
@@ -77,8 +78,6 @@ export default function BusinessReviewPage() {
           setApplicationId(appIdParam);
         }
 
-        // PRIORITY 1: Always load from localStorage first (works even when DB is offline)
-        // This is set by the intake page immediately after AI extraction
         const cachedBusiness =
           localStorage.getItem('extractedBusinessData') || localStorage.getItem('extractedBusiness');
         if (cachedBusiness) {
@@ -90,12 +89,9 @@ export default function BusinessReviewPage() {
               setEditCategories(parsed.food_categories?.join(', ') || '');
               setEditDescription(parsed.business_description || '');
             }
-          } catch (e) {
-            // ignore parse errors, keep default
-          }
+          } catch (e) {}
         }
 
-        // PRIORITY 2: Try to load fresher data from backend (only overrides if successful)
         if (appIdParam && !appIdParam.startsWith('app-demo-')) {
           try {
             const res = await apiFetch(`/applications/${appIdParam}`);
@@ -113,9 +109,7 @@ export default function BusinessReviewPage() {
               setEditCategories(loaded.food_categories.join(', '));
               setEditDescription(loaded.business_description || '');
             }
-          } catch (e) {
-            // backend offline — localStorage data is already loaded above, continue
-          }
+          } catch (e) {}
         }
       }
     };
@@ -151,7 +145,6 @@ export default function BusinessReviewPage() {
     setErrorMsg(null);
 
     try {
-      // 1. Confirm business review
       await apiFetch(`/applications/${applicationId}`, {
         method: 'PATCH',
         body: JSON.stringify({
@@ -161,7 +154,6 @@ export default function BusinessReviewPage() {
         }),
       });
 
-      // 2. Call eligibility check endpoint
       const eligRes = await apiFetch(`/applications/${applicationId}/check-eligibility`, {
         method: 'POST',
       });
@@ -180,7 +172,6 @@ export default function BusinessReviewPage() {
 
       setStep('eligibility');
     } catch (err: any) {
-      console.warn('Review confirmation note:', err.message);
       setEligibility({
         path: 'basic_registration',
         fee: 100,
@@ -195,81 +186,87 @@ export default function BusinessReviewPage() {
   const currentMeta = getBusinessMeta(business.kind_of_business);
 
   return (
-    <div className="w-full flex flex-col space-y-4 pb-12">
-      {/* Progress Bar */}
-      <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-        <span>Step 2 of 4: Business Review</span>
-        <span className="font-semibold text-emerald-600">
-          {step === 'eligibility' ? 'Eligibility Computed' : 'Verification'}
-        </span>
-      </div>
-      <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-        <div 
-          className="bg-emerald-500 h-full transition-all duration-300"
-          style={{ width: step === 'eligibility' ? '66%' : '40%' }}
-        />
+    <div className="w-full flex flex-col space-y-4 pb-8">
+      {/* Top Breadcrumb */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={() => router.push('/intake')}
+          className="w-8 h-8 rounded-full bg-[#2D2750] border border-[#3E3668] flex items-center justify-center text-[#F8C39B] hover:bg-[#382E66] transition-colors cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center space-x-1.5 text-xs">
+          <span className="text-[#9E97C2]">Step 2 / 4:</span>
+          <span className="font-bold text-[#F8C39B]">
+            {step === 'eligibility' ? 'Eligibility' : 'Profile Review'}
+          </span>
+        </div>
+
+        <div className="w-8" />
       </div>
 
       {errorMsg && (
-        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="p-3 bg-[#3D2036] border border-[#F67B92]/40 rounded-2xl text-[#FCE2CD] text-xs flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 text-[#F67B92] shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Main Review Card */}
       {step !== 'eligibility' ? (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          {/* Card Header */}
-          <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-100 p-4">
-            <div className="flex items-center space-x-2 text-emerald-800">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
-              <h2 className="text-xs font-bold uppercase tracking-wider">
-                We Understood Your Business
-              </h2>
+        <div className="space-y-4">
+          {/* Signature Warm Peach Feature Voucher (Matching Reference Ticket) */}
+          <div className="w-full bg-[#F8C39B] rounded-[30px] p-5 text-[#201B3B] shadow-lg relative overflow-hidden flex flex-col space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#6B5542]">
+                Extracted Business Profile
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-[#201B3B]/10 text-[#201B3B] text-[10px] font-bold">
+                ✓ AI Classified
+              </span>
             </div>
-            <p className="text-slate-600 text-xs mt-1">
-              AI converted your spoken words into structured business profile. Please verify before continuing.
-            </p>
+
+            <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center space-x-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#201B3B] text-2xl flex items-center justify-center text-white shadow-sm">
+                  {currentMeta.icon}
+                </div>
+                <div>
+                  <h2 className="text-base font-black text-[#201B3B] leading-tight">
+                    {currentMeta.label}
+                  </h2>
+                  <p className="text-[11px] font-semibold text-[#5B4838]">
+                    {business.language || 'Hindi / Hinglish'} Voice Intake
+                  </p>
+                </div>
+              </div>
+
+              {!isEditing && (
+                <button
+                  onClick={() => setIsEditing(true)}
+                  className="px-3 py-1.5 rounded-xl bg-[#201B3B] hover:bg-[#342A5E] text-[#F8C39B] text-xs font-bold flex items-center space-x-1 transition-colors cursor-pointer"
+                >
+                  <Edit3 className="w-3 h-3" />
+                  <span>Edit</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="p-4 space-y-4">
+          {/* Details Card */}
+          <div className="bg-[#2D2750] rounded-[26px] p-4 border border-[#3E3668] space-y-3.5">
             {!isEditing ? (
               <>
-                {/* Visual Category Badge */}
-                <div className="flex items-start justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200">
-                  <div className="flex items-center space-x-3">
-                    <span className="text-3xl p-2 bg-white rounded-xl shadow-xs border border-slate-200">
-                      {currentMeta.icon}
-                    </span>
-                    <div>
-                      <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                        Business Category
-                      </span>
-                      <h3 className="text-base font-bold text-slate-800 leading-tight">
-                        {currentMeta.label}
-                      </h3>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg border border-emerald-200 transition-colors flex items-center space-x-1"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Edit</span>
-                  </button>
-                </div>
-
                 {/* Food Categories */}
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    Food & Items Served
-                  </label>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E97C2]">
+                    Food Categories Identified
+                  </span>
                   <div className="flex flex-wrap gap-1.5">
                     {business.food_categories.map((cat, idx) => (
                       <span
                         key={idx}
-                        className="inline-flex items-center text-xs font-medium bg-slate-100 text-slate-700 px-3 py-1 rounded-full border border-slate-200"
+                        className="inline-flex items-center text-xs font-bold bg-[#221C42] text-[#FCE2CD] px-3 py-1 rounded-xl border border-[#3E3668]"
                       >
                         {cat}
                       </span>
@@ -277,83 +274,53 @@ export default function BusinessReviewPage() {
                   </div>
                 </div>
 
-                {/* Description */}
+                {/* Summary Transcript */}
                 {business.business_description && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                      Summary
-                    </label>
-                    <p className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100 italic">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E97C2]">
+                      Transcribed Context
+                    </span>
+                    <p className="text-xs text-[#E3E0F3] bg-[#221C42] p-3 rounded-2xl border border-[#3E3668] italic">
                       &ldquo;{business.business_description}&rdquo;
                     </p>
                   </div>
                 )}
 
-                {/* Detected Language */}
-                <div className="flex items-center justify-between text-xs py-2 border-t border-slate-100 text-slate-500">
-                  <span>Input Language Detected:</span>
-                  <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                    {business.language || 'Hindi / Hinglish'}
-                  </span>
-                </div>
-
-                {/* Missing Info Hints */}
-                {business.missing_information && business.missing_information.length > 0 && (
-                  <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1">
-                    <div className="flex items-center space-x-1.5 font-semibold text-amber-800">
-                      <Info className="w-3.5 h-3.5" />
-                      <span>Additional details for pass issuance:</span>
-                    </div>
-                    <ul className="list-disc list-inside space-y-0.5 text-[11px] text-amber-700">
-                      {business.missing_information.map((info, idx) => (
-                        <li key={idx}>{info}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Action Buttons */}
-                <div className="pt-2 flex flex-col space-y-2">
+                {/* Confirmation Action */}
+                <div className="pt-2">
                   <button
                     onClick={handleConfirmAndContinue}
                     disabled={step === 'submitting'}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl shadow-sm hover:shadow transition-all flex items-center justify-center space-x-2 text-sm disabled:opacity-50"
+                    className="w-full bg-[#F8C39B] hover:bg-[#FCE2CD] text-[#201B3B] font-black py-3.5 px-4 rounded-2xl text-xs shadow-md flex items-center justify-center space-x-2 transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                   >
                     {step === 'submitting' ? (
                       <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Evaluating Pathway...</span>
+                        <RefreshCw className="w-4 h-4 animate-spin text-[#201B3B]" />
+                        <span>Evaluating Deterministic Rules...</span>
                       </>
                     ) : (
                       <>
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Confirm & Continue</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <span>Confirm Profile &amp; Check Rules</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#201B3B]" />
                       </>
                     )}
-                  </button>
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="w-full py-2.5 text-xs text-slate-600 hover:text-slate-900 font-medium text-center"
-                  >
-                    Need to modify details? Click to Edit
                   </button>
                 </div>
               </>
             ) : (
               /* Inline Edit Mode */
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Select Kind of Business
+                  <label className="block text-xs font-bold text-white mb-1">
+                    Business Kind
                   </label>
                   <select
                     value={editBusinessType}
                     onChange={(e) => setEditBusinessType(e.target.value)}
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-emerald-500"
+                    className="w-full p-3 bg-[#221C42] border border-[#3E3668] rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-[#F8C39B]"
                   >
                     {BUSINESS_TYPE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
+                      <option key={opt.value} value={opt.value} className="bg-[#221C42] text-white">
                         {opt.icon} {opt.label}
                       </option>
                     ))}
@@ -361,43 +328,43 @@ export default function BusinessReviewPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Food Categories (comma-separated)
+                  <label className="block text-xs font-bold text-white mb-1">
+                    Food Items (comma-separated)
                   </label>
                   <input
                     type="text"
                     value={editCategories}
                     onChange={(e) => setEditCategories(e.target.value)}
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-emerald-500"
+                    className="w-full p-3 bg-[#221C42] border border-[#3E3668] rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-[#F8C39B]"
                     placeholder="e.g. Tea & Chai, Samosa, Snacks"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Business Summary
+                  <label className="block text-xs font-bold text-white mb-1">
+                    Business Description
                   </label>
                   <textarea
-                    rows={3}
+                    rows={2}
                     value={editDescription}
                     onChange={(e) => setEditDescription(e.target.value)}
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-emerald-500"
+                    className="w-full p-3 bg-[#221C42] border border-[#3E3668] rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-[#F8C39B] resize-none"
                     placeholder="Describe your setup..."
                   />
                 </div>
 
-                <div className="flex items-center space-x-2 pt-2">
+                <div className="flex items-center space-x-2 pt-1">
                   <button
                     onClick={() => setIsEditing(false)}
-                    className="flex-1 py-2.5 px-3 border border-slate-300 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    className="flex-1 py-3 px-3 bg-[#221C42] hover:bg-[#342B5C] border border-[#3E3668] rounded-xl text-xs font-bold text-[#9E97C2]"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveEdit}
-                    className="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold shadow-xs"
+                    className="flex-1 py-3 px-3 bg-[#F8C39B] hover:bg-[#FCE2CD] text-[#201B3B] font-black rounded-xl text-xs shadow-xs"
                   >
-                    Save & Update
+                    Save Changes
                   </button>
                 </div>
               </div>
@@ -405,63 +372,46 @@ export default function BusinessReviewPage() {
           </div>
         </div>
       ) : (
-        /* Step 6: ELIGIBILITY UI */
+        /* Step: ELIGIBILITY TICKET UI (Matching Receipt Cutout from Screenshot!) */
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
-            <div className="flex items-center space-x-2 text-emerald-600">
-              <CheckCircle2 className="w-5 h-5" />
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Deterministic Rule Evaluation
+          <div className="w-full bg-[#F8C39B] rounded-[30px] p-6 text-[#201B3B] shadow-xl relative overflow-hidden flex flex-col space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#6B5542]">
+                Statutory Evaluation
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#201B3B] text-[#F8C39B] text-[10px] font-black">
+                ₹{eligibility?.fee ?? 100} / Year
               </span>
             </div>
 
             <div>
-              <p className="text-xs font-medium text-slate-500">Your prototype pathway</p>
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+              <span className="text-xs font-bold text-[#5B4838]">Determined Regulatory Pathway</span>
+              <h2 className="text-2xl font-black text-[#201B3B] tracking-tight mt-0.5">
                 Basic Registration
               </h2>
-              <div className="mt-3 flex items-baseline space-x-2 bg-emerald-50 border border-emerald-200/80 p-3.5 rounded-xl">
-                <BadgeIndianRupee className="w-6 h-6 text-emerald-700 self-center" />
-                <span className="text-3xl font-black text-emerald-800">₹{eligibility?.fee ?? 100}</span>
-                <span className="text-xs font-medium text-emerald-700">/ year (statutory fee simulation)</span>
-              </div>
             </div>
 
-            <div className="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-3">
-              <div className="flex justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Business Classification:</span>
-                <span className="font-semibold text-slate-800 capitalize">
-                  {business.kind_of_business.replace(/_/g, ' ')}
-                </span>
+            <div className="bg-[#201B3B]/10 rounded-2xl p-3.5 space-y-2 text-xs text-[#201B3B]">
+              <div className="flex justify-between font-bold">
+                <span className="text-[#5B4838]">Turnover Tier:</span>
+                <span>Petty FBO (&le; ₹12L / yr)</span>
               </div>
-              <div className="flex justify-between py-1 border-b border-slate-50">
-                <span className="text-slate-500">Turnover Category:</span>
-                <span className="font-semibold text-slate-800">Petty FBO (&lt; ₹12 Lakhs/year)</span>
+              <div className="flex justify-between font-bold">
+                <span className="text-[#5B4838]">Official Form:</span>
+                <span>Schedule 4 Form A</span>
               </div>
-              <div className="flex justify-between py-1">
-                <span className="text-slate-500">Statutory Form:</span>
-                <span className="font-semibold text-emerald-700">Form A (Basic Registration)</span>
+              <div className="flex justify-between font-bold">
+                <span className="text-[#5B4838]">Category:</span>
+                <span className="capitalize">{business.kind_of_business.replace(/_/g, ' ')}</span>
               </div>
-            </div>
-
-            {/* Strict Prototype Civic Disclaimer Box */}
-            <div className="bg-amber-50 border border-amber-300 rounded-xl p-3.5 text-xs text-amber-900 space-y-1.5">
-              <div className="flex items-center space-x-1.5 font-bold text-amber-800">
-                <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
-                <span>Independent Civic UX Prototype</span>
-              </div>
-              <p className="text-[11px] leading-relaxed text-amber-800 font-medium">
-                Prototype fee simulation. This is an educational demonstration prototype and is <strong>not an official FSSAI registration</strong> or government agency endorsement.
-              </p>
             </div>
 
             <button
               onClick={() => router.push(`/hygiene?applicationId=${applicationId}`)}
-              className="w-full bg-slate-900 hover:bg-black text-white font-semibold py-3 px-4 rounded-xl text-sm shadow flex items-center justify-center space-x-2 transition-colors cursor-pointer"
+              className="w-full bg-[#201B3B] hover:bg-[#342B5C] text-[#F8C39B] font-black py-3.5 px-4 rounded-2xl text-xs shadow-md flex items-center justify-center space-x-2 transition-all cursor-pointer active:scale-95"
             >
-              <FileText className="w-4 h-4" />
-              <span>Next: Hygiene Checklist & Document</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Next: Schedule 4 Hygiene Checklist</span>
+              <ArrowRight className="w-4 h-4 text-[#F8C39B]" />
             </button>
           </div>
         </div>

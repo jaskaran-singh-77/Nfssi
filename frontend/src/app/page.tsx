@@ -13,6 +13,9 @@ import {
   CheckCircle2,
   Play,
   FileCheck,
+  ChevronRight,
+  Flame,
+  BadgeIndianRupee,
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -22,115 +25,188 @@ export default function LandingPage() {
     router.push('/intake');
   };
 
-  const handleTryDemo = () => {
-    router.push('/intake?demo=true');
+  const handleTryDemo = (presetQuery?: string) => {
+    if (presetQuery) {
+      router.push(`/intake?demo=true&text=${encodeURIComponent(presetQuery)}`);
+    } else {
+      router.push('/intake?demo=true');
+    }
   };
 
   return (
-    <div className="w-full flex flex-col space-y-6 pb-12">
-      {/* Hero Header Section */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4 text-center">
-        <div className="inline-flex items-center space-x-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold px-3 py-1 rounded-full">
-          <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-          <span>CIVIC UX ACCESSIBILITY PROTOTYPE</span>
+    <div className="w-full flex flex-col space-y-4 pb-8">
+      {/* Signature Warm Peach Feature Card (Matching Reference Screen Hero) */}
+      <div className="w-full bg-[#F8C39B] rounded-[30px] p-6 text-[#201B3B] shadow-lg relative overflow-hidden flex flex-col justify-between space-y-4">
+        {/* Subtle decorative background circle */}
+        <div className="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-[#EAA879]/30 pointer-events-none blur-xl" />
+
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#6B5542]">
+              FSSAI Street Compliance
+            </span>
+            <h1 className="text-2xl font-black tracking-tight text-[#201B3B] mt-0.5">
+              Vendor Pass AI
+            </h1>
+          </div>
+
+          {/* Avatar stack matching the reference image */}
+          <div className="flex -space-x-2 items-center bg-[#201B3B]/10 p-1.5 rounded-full backdrop-blur-xs">
+            <div className="w-7 h-7 rounded-full bg-[#352D5C] text-white flex items-center justify-center text-xs font-bold ring-2 ring-[#F8C39B]">
+              ☕
+            </div>
+            <div className="w-7 h-7 rounded-full bg-[#201B3B] text-white flex items-center justify-center text-xs font-bold ring-2 ring-[#F8C39B]">
+              🥘
+            </div>
+            <div className="w-7 h-7 rounded-full bg-[#7B6CF6] text-white flex items-center justify-center text-[10px] font-black ring-2 ring-[#F8C39B]">
+              +4
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 leading-tight">
-            Your Food Business. Simplified.
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-            Describe your business. We&apos;ll guide you through a simple civic compliance journey.
-          </p>
-        </div>
+        <p className="text-xs font-medium text-[#4A3D2F] leading-relaxed">
+          Speak in Hindi, Hinglish, or English. Get categorized, complete your hygiene audit, and receive your digital QR pass in minutes.
+        </p>
 
-        {/* Primary and Secondary CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2 max-w-sm mx-auto w-full">
+        {/* Action Button Strip */}
+        <div className="flex items-center space-x-2 pt-1">
           <button
             onClick={handleStart}
-            className="w-full sm:w-auto flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-5 rounded-xl text-sm shadow-sm flex items-center justify-center space-x-2 transition-all cursor-pointer"
+            className="flex-1 bg-[#201B3B] hover:bg-[#2F2754] text-[#F8C39B] font-black py-3.5 px-5 rounded-2xl text-xs flex items-center justify-center space-x-2 shadow-md transition-all active:scale-95 cursor-pointer"
           >
-            <span>Start My Application</span>
-            <ArrowRight className="w-4 h-4" />
+            <Mic className="w-4 h-4 text-[#F8C39B]" />
+            <span>Speak Now</span>
+            <ArrowRight className="w-3.5 h-3.5 ml-1 opacity-70" />
           </button>
 
           <button
-            onClick={handleTryDemo}
-            className="w-full sm:w-auto flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3.5 px-5 rounded-xl text-sm border border-slate-200 flex items-center justify-center space-x-2 transition-colors cursor-pointer"
+            onClick={() => handleTryDemo()}
+            className="bg-[#E7A97D]/50 hover:bg-[#E7A97D]/70 text-[#201B3B] font-bold py-3.5 px-4 rounded-2xl text-xs flex items-center justify-center space-x-1.5 transition-colors active:scale-95 cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600" />
-            <span>Try Demo</span>
+            <Play className="w-3.5 h-3.5 fill-[#201B3B]" />
+            <span>Demo</span>
           </button>
         </div>
       </div>
 
-      {/* 3 Simple Steps */}
-      <div className="space-y-3">
-        <div className="text-center">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            How It Works in 3 Steps
-          </h2>
+      {/* Quick Stalls Avatar Row (Matching "Nearby Friends / Recently Split" in reference) */}
+      <div className="bg-[#2D2750] rounded-[24px] p-4 border border-[#3E3668] space-y-2.5">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold text-white tracking-wide flex items-center space-x-1.5">
+            <span>Popular Stall Presets</span>
+            <span className="text-[10px] bg-[#3B3363] text-[#F8C39B] px-1.5 py-0.5 rounded-md">Quick</span>
+          </span>
+          <span className="text-[10px] font-semibold text-[#9E97C2]">Tap to test</span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3">
-          {/* Step 1 */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-start space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 font-black text-sm border border-emerald-100">
-              1
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          {/* Preset 1 */}
+          <button
+            onClick={() => handleTryDemo('Main chai aur samosa ka stall lagata hoon')}
+            className="bg-[#221C42] hover:bg-[#382E66] border border-[#3E3668] rounded-2xl p-2.5 flex flex-col items-center space-y-1.5 transition-all text-center group cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-full bg-[#3B3264] group-hover:bg-[#F8C39B] group-hover:text-[#201B3B] text-white flex items-center justify-center text-lg transition-colors">
+              ☕
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
-                <span>Tell us about your business</span>
-                <Mic className="w-3.5 h-3.5 text-emerald-600" />
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Speak or type in Hindi, Hinglish, or English. AI structures your stall type, foods, and regulatory tier.
-              </p>
-            </div>
-          </div>
+            <span className="text-[11px] font-bold text-white leading-tight">Chai Stall</span>
+            <span className="text-[9px] text-[#9E97C2]">₹100 Basic</span>
+          </button>
 
-          {/* Step 2 */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-start space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 font-black text-sm border border-teal-100">
-              2
+          {/* Preset 2 */}
+          <button
+            onClick={() => handleTryDemo('Hum chaat, golgappe aur bhel ka thela chalate hain')}
+            className="bg-[#221C42] hover:bg-[#382E66] border border-[#3E3668] rounded-2xl p-2.5 flex flex-col items-center space-y-1.5 transition-all text-center group cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-full bg-[#3B3264] group-hover:bg-[#F8C39B] group-hover:text-[#201B3B] text-white flex items-center justify-center text-lg transition-colors">
+              🍲
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
-                <span>Prepare your hygiene checklist</span>
-                <ShieldCheck className="w-3.5 h-3.5 text-teal-600" />
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Complete a guided Schedule 4 self-audit checklist and attach a synthetic stall photo.
-              </p>
-            </div>
-          </div>
+            <span className="text-[11px] font-bold text-white leading-tight">Chaat Cart</span>
+            <span className="text-[9px] text-[#9E97C2]">Street Food</span>
+          </button>
 
-          {/* Step 3 */}
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex items-start space-x-3.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 font-black text-sm border border-blue-100">
-              3
+          {/* Preset 3 */}
+          <button
+            onClick={() => handleTryDemo('I make homemade tiffin meals and packed lunch boxes')}
+            className="bg-[#221C42] hover:bg-[#382E66] border border-[#3E3668] rounded-2xl p-2.5 flex flex-col items-center space-y-1.5 transition-all text-center group cursor-pointer"
+          >
+            <div className="w-10 h-10 rounded-full bg-[#3B3264] group-hover:bg-[#F8C39B] group-hover:text-[#201B3B] text-white flex items-center justify-center text-lg transition-colors">
+              🍱
             </div>
-            <div className="space-y-1">
-              <h3 className="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
-                <span>Get your prototype vendor pass</span>
-                <QrCode className="w-3.5 h-3.5 text-blue-600" />
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Simulate the prototype registration fee and receive a scannable digital QR Vendor Pass.
-              </p>
-            </div>
-          </div>
+            <span className="text-[11px] font-bold text-white leading-tight">Home Tiffin</span>
+            <span className="text-[9px] text-[#9E97C2]">Schedule 4</span>
+          </button>
         </div>
       </div>
 
-      {/* Strict Civic UX Prototype Notice */}
-      <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-1">
-        <div className="flex items-center space-x-2 font-bold text-amber-800">
-          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0" />
-          <span>Independent Civic UX Prototype</span>
+      {/* Guided 3-Step Ticket Flow Cards */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#9E97C2]">
+            Compliance Journey
+          </span>
+          <span className="text-[11px] font-bold text-[#F8C39B]">4 Steps</span>
         </div>
-        <p className="text-[11px] leading-relaxed text-amber-800">
-          Not an official government service. This software is an educational prototype and does not issue legal FSSAI licenses or certificates. No real payments or government IDs are accepted.
+
+        {/* Step 1 */}
+        <div className="bg-[#2D2750] border border-[#3E3668] rounded-2xl p-3.5 flex items-center space-x-3.5 hover:border-[#F8C39B]/40 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-[#221C42] text-[#F8C39B] flex items-center justify-center font-black text-sm border border-[#3E3668] shrink-0">
+            01
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-xs font-bold text-white flex items-center space-x-1.5">
+              <span>Voice Business Intake</span>
+              <Mic className="w-3 h-3 text-[#F8C39B]" />
+            </h3>
+            <p className="text-[11px] text-[#9E97C2] truncate">
+              Speak naturally in Hindi or English to classify your stall
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#9E97C2] shrink-0" />
+        </div>
+
+        {/* Step 2 */}
+        <div className="bg-[#2D2750] border border-[#3E3668] rounded-2xl p-3.5 flex items-center space-x-3.5 hover:border-[#F8C39B]/40 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-[#221C42] text-[#66E5B6] flex items-center justify-center font-black text-sm border border-[#3E3668] shrink-0">
+            02
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-xs font-bold text-white flex items-center space-x-1.5">
+              <span>Schedule 4 Hygiene Audit</span>
+              <ShieldCheck className="w-3 h-3 text-[#66E5B6]" />
+            </h3>
+            <p className="text-[11px] text-[#9E97C2] truncate">
+              6-point food safety and water cleanliness check
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#9E97C2] shrink-0" />
+        </div>
+
+        {/* Step 3 */}
+        <div className="bg-[#2D2750] border border-[#3E3668] rounded-2xl p-3.5 flex items-center space-x-3.5 hover:border-[#F8C39B]/40 transition-colors">
+          <div className="w-10 h-10 rounded-xl bg-[#221C42] text-[#F8C39B] flex items-center justify-center font-black text-sm border border-[#3E3668] shrink-0">
+            03
+          </div>
+          <div className="flex-1 min-w-0">
+            <h3 className="text-xs font-bold text-white flex items-center space-x-1.5">
+              <span>Digital QR Vendor Pass</span>
+              <QrCode className="w-3 h-3 text-[#F8C39B]" />
+            </h3>
+            <p className="text-[11px] text-[#9E97C2] truncate">
+              Instant scannable mobile pass with synthetic verification
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#9E97C2] shrink-0" />
+        </div>
+      </div>
+
+      {/* Prototype Civic Disclaimer Card */}
+      <div className="bg-[#231E40] border border-[#38305F] rounded-2xl p-3.5 text-xs text-[#9E97C2] space-y-1">
+        <div className="flex items-center space-x-1.5 font-bold text-[#F8C39B]">
+          <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+          <span className="text-[11px] uppercase tracking-wider">Independent Civic UX Prototype</span>
+        </div>
+        <p className="text-[10px] leading-relaxed text-[#9E97C2]">
+          Built for the hackathon to simplify citizen registration journeys. Does not issue official FSSAI certificates.
         </p>
       </div>
     </div>
